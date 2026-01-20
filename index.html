@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Form (JavaScript)</title>
+<style>
+    body {
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: linear-gradient(to right, #e0f7fa, #ffffff);
+        padding: 30px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #006064;
+        margin-bottom: 15px;
+    }
+
+    form {
+        background: #ffffff;
+        max-width: 520px;
+        margin: auto;
+        padding: 25px;
+        border-radius: 12px;
+        border-top: 6px solid #0097a7;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        margin-top: 10px;
+        color: #333;
+    }
+
+    input, select {
+        width: 100%;
+        padding: 8px;
+        margin-top: 4px;
+        border-radius: 6px;
+        border: 1px solid #bbb;
+        font-size: 14px;
+    }
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: #0097a7;
+        box-shadow: 0 0 5px rgba(0,151,167,0.5);
+    }
+
+    #btn {
+        width: 100%;
+        margin-top: 20px;
+        background-color: #0097a7;
+        color: white;
+        padding: 10px;
+        font-size: 16px;
+        border-radius: 8px;
+    }
+
+    #btn:hover {
+        background-color: #006064;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 30px;
+        border-collapse: collapse;
+        background: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    th {
+        background-color: #0097a7;
+        color: white;
+        padding: 12px;
+        text-transform: uppercase;
+        font-size: 13px;
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        text-align: center;
+    }
+
+    tr:hover {
+        background-color: #f1fafa;
+    }
+
+    .minor {
+        background-color: #ffecec !important;
+        color: #b71c1c;
+        font-weight: bold;
+    }
+
+    td button {
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    td button:first-child {
+        background-color: #4caf50;
+    }
+
+    td button:last-child {
+        background-color: #f44336;
+    }
+
+    td button:hover {
+        opacity: 0.85;
+    }
+
+    hr {
+        margin: 40px 0;
+        border: none;
+        height: 1px;
+        background: #ccc;
+    }
+</style>
+</head>
+<body>
+
+<h2>Student Form</h2>
+
+<form id="studentForm">
+    <input type="hidden" id="editIndex">
+
+    <label>Last Name:</label>
+    <input type="text" id="lname"><br><br>
+
+    <label>First Name:</label>
+    <input type="text" id="fname"><br><br>
+
+    <label>Middle Name:</label>
+    <input type="text" id="mname"><br><br>
+
+    <label>Birthdate:</label>
+    <input type="date" id="birthdate"><br><br>
+
+    <label>Course:</label>
+    <select id="course">
+        <option value="">Select Course</option>
+        <option>BSIT</option>
+        <option>BSCM</option>
+        <option>BSAB</option>
+        <option>BSHM</option>
+        <option>BSTM</option>
+    </select><br><br>
+
+    <label>Year Level:</label>
+    <input type="number" id="year"><br><br>
+
+    <button type="submit" id="btn">Add Student</button>
+</form>
+
+<hr>
+
+<h2>Student List</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Course</th>
+            <th>Year</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let students = [];
+
+function getAge(birthdate) {
+    const today = new Date();
+    const bday = new Date(birthdate);
+    let age = today.getFullYear() - bday.getFullYear();
+    if (
+        today.getMonth() < bday.getMonth() ||
+        (today.getMonth() === bday.getMonth() && today.getDate() < bday.getDate())
+    ) {
+        age--;
+    }
+    return age;
+}
+
+function displayStudents() {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    students.forEach((s, index) => {
+        const age = getAge(s.birthdate);
+        const row = document.createElement("tr");
+
+        if (age < 18) row.classList.add("minor");
+
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${s.lname}, ${s.fname} ${s.mname}</td>
+            <td>${age}</td>
+            <td>${s.course}</td>
+            <td>${s.year}</td>
+            <td>
+                <button onclick="editStudent(${index})">Edit</button>
+                <button onclick="deleteStudent(${index})">Delete</button>
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+document.getElementById("studentForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const lname = document.getElementById("lname").value.trim();
+    const fname = document.getElementById("fname").value.trim();
+    const mname = document.getElementById("mname").value.trim();
+    const birthdate = document.getElementById("birthdate").value;
+    const course = document.getElementById("course").value;
+    const year = document.getElementById("year").value;
+    const editIndex = document.getElementById("editIndex").value;
+
+    if (!lname || !fname || !birthdate || !course || !year) {
+        alert("Please fill in all required fields.");
+        return;
+    }
+
+    const student = { lname, fname, mname, birthdate, course, year };
+
+    if (editIndex === "") {
+        students.push(student);
+    } else {
+        students[editIndex] = student;
+        document.getElementById("btn").textContent = "Add Student";
+        document.getElementById("editIndex").value = "";
+    }
+
+    this.reset();
+    displayStudents();
+});
+
+function editStudent(index) {
+    const s = students[index];
+
+    document.getElementById("lname").value = s.lname;
+    document.getElementById("fname").value = s.fname;
+    document.getElementById("mname").value = s.mname;
+    document.getElementById("birthdate").value = s.birthdate;
+    document.getElementById("course").value = s.course;
+    document.getElementById("year").value = s.year;
+
+    document.getElementById("editIndex").value = index;
+    document.getElementById("btn").textContent = "Update Student";
+}
+
+function deleteStudent(index) {
+    if (confirm("Delete this student?")) {
+        students.splice(index, 1);
+        displayStudents();
+    }
+}
+</script>
+
+</body>
+</html>
